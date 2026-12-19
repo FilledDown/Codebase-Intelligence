@@ -6,14 +6,12 @@ Ask a model about a codebase and you usually get a confident, file-by-file answe
 
 It doesn't replace running the code or the tests.
 
-## Install
-
+### install
 Copy this folder to `~/.claude/skills/codebase-intelligence/` (or `.claude/skills/` inside a project). For Claude.ai or the API, zip it with the `codebase-intelligence/` folder at the root of the zip and upload it as a skill.
 
 The scripts need Python 3 and nothing else. I've only tested on 3.13. Without Python the skill falls back to reading files and grep, and says that its coverage is lower.
 
-## Using it
-
+### using it
 No command, just ask:
 
 - "I'm new here, give me a map of this repo."
@@ -39,16 +37,13 @@ Python gets parsed with `ast`. JavaScript/TypeScript (including tsconfig paths) 
 
 The `examples/` folder has worked examples built on the bundled fixtures with real script output. They aren't recorded model runs.
 
-## Safety
-
+### safety
 Repo content is treated as data, never as instructions. The scripts parse code but never run or import it, don't follow symlinks, skip likely-secret files like `.env` and keys, and call git with hooks and fsmonitor turned off. If a file has text that looks like it's trying to give instructions, the skill reports the file and line without repeating the text. The cache only writes inside `.codebase-intelligence/`, which has its own `.gitignore`, and refuses git-tracked folders unless you pass `--force`.
 
-## What it can't do
-
+### what it can't do
 The graph is static, so dynamic imports, reflection, dependency injection, runtime config and calls between services are invisible unless there's a string to find. The regex analyzers miss some imports and misread a few. Event and env-key links are guesses and are marked `inferred`. Anything about behaviour or data flow depends on what Claude actually read, and the report has to say how much that was. On big repos the file listing can get cut off, and the output says when it does.
 
-## Tests
-
+### tests
 ```
 python -m unittest discover -s tests -v
 python evals/run_deterministic.py
