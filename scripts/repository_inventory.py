@@ -222,4 +222,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    # output can hold paths and arrows outside ASCII, and a redirected stdout on Windows is cp1252
+    sys.stdout.reconfigure(encoding="utf-8")
     main()

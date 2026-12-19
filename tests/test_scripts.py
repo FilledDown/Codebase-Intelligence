@@ -42,7 +42,7 @@ except ImportError:  # pragma: no cover
 
 def run(script, *args, env=None, cwd=None):
     r = subprocess.run([sys.executable, "-I", os.path.join(SCRIPTS, script)] + list(args),
-                       capture_output=True, text=True, env=env, cwd=cwd)
+                       capture_output=True, text=True, encoding="utf-8", env=env, cwd=cwd)
     return r.returncode, r.stdout, r.stderr
 
 
@@ -69,7 +69,7 @@ def md_files():
 
 
 def put(path, text, mode="w"):
-    with open(path, mode) as f:
+    with open(path, mode, encoding=None if "b" in mode else "utf-8") as f:
         f.write(text)
 
 
@@ -695,8 +695,11 @@ class TestSafety(unittest.TestCase):
             repo = os.path.join(tmp, "r")
             os.makedirs(repo)
             put(os.path.join(tmp, "outside.py"), "SECRET_OUTSIDE = 1\nimport os\n")
-            os.symlink(os.path.join(tmp, "outside.py"), os.path.join(repo, "link.py"))
-            os.symlink(tmp, os.path.join(repo, "linkdir"))
+            try:
+                os.symlink(os.path.join(tmp, "outside.py"), os.path.join(repo, "link.py"))
+                os.symlink(tmp, os.path.join(repo, "linkdir"))
+            except OSError:
+                self.skipTest("this machine can't create symlinks (Windows without Developer Mode)")
             put(os.path.join(repo, "a.py"), "x = 1\n")
             m = analyze(repo)
             self.assertEqual(list(m["nodes"]), ["a.py"])
